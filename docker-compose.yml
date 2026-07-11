@@ -1,0 +1,42 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:13
+    container_name: lionera_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: liona
+      POSTGRES_PASSWORD: Mariam%406122008
+      POSTGRES_DB: Term 1 Project
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  
+  mongo_db:
+    image: mongo:latest
+    container_name: lionera_mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: liona
+      MONGO_INITDB_ROOT_PASSWORD: Mariam@6122008
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+  
+  backend:
+    build: ./backend
+    container_name: lionera_backend
+    restart: always
+    environment:
+      DATABASE_URL: postgres://liona:Mariam%406122008@postgres:5432/Term 1 Project
+      MONGO_URL: mongodb://liona:Mariam%406122008@mongo_db:27017
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - mongo_db
+volumes:
+  postgres_data:
+  mongo_data:
