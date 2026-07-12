@@ -1,5 +1,5 @@
 const mockFindMany=jest.fn();
-// 1. Mock the Prisma Client module for products
+
 jest.mock('@prisma/client', () => {
     return {
         PrismaClient: jest.fn().mockImplementation(() => {
@@ -51,7 +51,7 @@ describe('GET /api/products - Product Listing System', () => {
     });
 
     it('should return a 500 server error status if the database query fails', async () => {
-        // Simulate a database connection loss or server failure crash
+        
         mockFindMany.mockRejectedValue(new Error('Database Connection Lost'));
 
         const res = await request(app).get('/api/products');

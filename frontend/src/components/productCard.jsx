@@ -3,7 +3,7 @@ import {useLocation} from 'react-router-dom';
 
 export default function ProductCard({ product, onAddToCart, onEditProduct, onDeleteProduct, onViewReviews}) {
         const location = useLocation();
-        const isAdmin = location.pathname === '/adminTab' || localStorage.getItem('role') === 'ADMIN';
+        const isAdmin = location.pathname === '/adminTab'
 
         const renderStars = (rating= 0) => {
         const stars = [];

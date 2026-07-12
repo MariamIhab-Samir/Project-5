@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import login from '../pages/login';
 
 beforeEach(()=>{
-    global.fetch -jest.fn();
+    global.fetch=jest.fn();
 });
 
 afterEach(()=>{

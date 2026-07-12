@@ -3,7 +3,6 @@ const activityLogModel = require('../config/activityLog');
 
 const prisma = new PrismaClient();
 
-// Internal verification to cross-check security token role assignments
 const verifyAdminRole = (req, res) => {
   if (!req.user || req.user.role !== 'ADMIN') {
     res.status(403).json({ error: 'Forbidden. Administrative authorization required.' });
@@ -16,12 +15,12 @@ const adminAddProduct = async (req, res) => {
   try {
     if (!verifyAdminRole(req, res)) return;
 
-    const { name, description, price, stock } = req.body;
+    const { name, description, price, stock, category, discount} = req.body;
     if (!name || price === undefined || stock === undefined) {
       return res.status(400).json({ error: 'Missing required parameters: name, price, and stock.' });
     }
     if(!req.file){
-      return res.statu(400).json({error: 'Product image is required.'})
+      return res.status(400).json({error: 'Product image is required.'})
     }
 
     const newProduct = await prisma.product.create({
@@ -53,11 +52,10 @@ const adminEditProduct = async (req, res) => {
 
     const id=parseInt(req.params.id, 10);
 
+    if (!verifyAdminRole(req, res)) return;
     const targetProduct = await prisma.product.findUnique({
       where:{id}
     });
-
-    if (!verifyAdminRole(req, res)) return;
 
     const { name, description, price, stock, category, discount } = req.body;
     if (!targetProduct) {

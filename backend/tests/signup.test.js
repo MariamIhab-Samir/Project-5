@@ -1,6 +1,6 @@
 const mockFindUnique= jest.fn();
 const mockCreate=jest.fn();
-// 1. Mock the Prisma Client module entirely to isolate route logic
+
 jest.mock('@prisma/client', () => {
     return {
         PrismaClient: jest.fn().mockImplementation(() => {
@@ -16,20 +16,20 @@ jest.mock('@prisma/client', () => {
 
 const request = require('supertest');
 const app = require('../app');
-const prisma = require('@prisma/client'); // Path to your generated client location
+const prisma = require('@prisma/client'); 
 
 describe('POST /api/signup - Registration System', () => {
     let mockPrismaInstance;
 
     beforeEach(() => {
         jest.clearAllMocks();
-        // Grab the mocked user functions so we can control their return values per test
+        
         const { PrismaClient } = require('@prisma/client');
         mockPrismaInstance = new PrismaClient();
     });
 
     it('should register a valid user and return 201 status', async () => {
-        // Mock finding no existing user, then mock successful creation
+        
         mockFindUnique.mockResolvedValue(null);
         mockCreate.mockResolvedValue({
             id: 1,
@@ -58,7 +58,6 @@ describe('POST /api/signup - Registration System', () => {
             .post('/api/signup')
             .send({
                 email: 'incomplete@example.com',
-                // password, gender, and age are missing
             });
 
         expect(res.status).toBe(400);
@@ -81,7 +80,6 @@ describe('POST /api/signup - Registration System', () => {
     });
 
     it('should reject registration if the email is already registered', async () => {
-        // Mock that a user with this email already exists in the system
         mockFindUnique.mockResolvedValue({ id: 5, email: 'duplicate@example.com' });
 
         const res = await request(app)

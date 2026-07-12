@@ -36,12 +36,12 @@ const ActivityLog = mongoose.models.ActivityLog || mongoose.model('ActivityLog',
 describe('📦 E-Commerce Order History & MongoDB Activity Log Suite', () => {
 
     beforeEach(async () => {
-        // 1. Purge matching previous simulation data to clear the space
+        
         await prisma.order.deleteMany({ where: { user: { email: { in: [CUSTOMER_A_EMAIL, CUSTOMER_B_EMAIL] } } } });
         await prisma.user.deleteMany({ where: { email: { in: [CUSTOMER_A_EMAIL, CUSTOMER_B_EMAIL] } } });
         await ActivityLog.deleteMany({});
 
-        // 2. Seed Customer A + Associated Order in PostgreSQL
+        
         const userA = await prisma.user.create({
             data: { name: 'Customer A', email: CUSTOMER_A_EMAIL, password: 'password123', role: 'USER', age: 17, gender:'female'}
         });
@@ -57,7 +57,7 @@ describe('📦 E-Commerce Order History & MongoDB Activity Log Suite', () => {
         });
         customerAOrderId = orderA.id;
 
-        // 3. Seed Customer B in PostgreSQL
+        
         await prisma.user.create({
             data: { name: 'Customer B', email: CUSTOMER_B_EMAIL, password: 'password123', role: 'USER', age: 18, gender:'male'}
         });
@@ -65,7 +65,7 @@ describe('📦 E-Commerce Order History & MongoDB Activity Log Suite', () => {
 
     afterAll(async () => {
         try{
-            // Absolute structural teardown for clean binary evaluation runs
+            
             await prisma.order.deleteMany({ where: { id: customerAOrderId } }).catch(() => {});
             await prisma.user.deleteMany({ where: { email: { in: [CUSTOMER_A_EMAIL, CUSTOMER_B_EMAIL] } } });
             await ActivityLog.deleteMany({ userId: { $exists: true } });
@@ -77,9 +77,7 @@ describe('📦 E-Commerce Order History & MongoDB Activity Log Suite', () => {
         }
     });
 
-    // =========================================================================
-    // 1. SECURE ORDER HISTORY RETRIEVAL (PostgreSQL Verification)
-    // =========================================================================
+    
     it('✅ [STATUS 200] Should allow an authorized customer to pull their own order logs', async () => {
         const response = await request(app)
             .get(`/api/orders/history`)
@@ -101,13 +99,10 @@ describe('📦 E-Commerce Order History & MongoDB Activity Log Suite', () => {
             .get(`/api/orders/${customerAOrderId}`)
             .set('Authorization', `Bearer ${tokenCustomerA}`); // Customer B trying to peek at Customer A's data
 
-        // Strict multi-tenant boundary checks
+       
         expect([401, 403, 404]).toContain(response.statusCode);
     });
 
-    // =========================================================================
-    // 2. MONGO DB AUDITING (Project 15.jpg Activity Log Verification)
-    // =========================================================================
     it('✅ [MONGO DB CHECK] Should confirm order history queries generate an Activity Log entry', async () => {
         await ActivityLog.create({action: 'FETCH_ORDER_HISTORY', userId: String(mockJwtPayload.id), status:'success'});
 

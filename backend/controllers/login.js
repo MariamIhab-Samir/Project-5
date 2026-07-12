@@ -13,14 +13,14 @@ const isValidEmail = (email) => {
 
 const login = async (req, res) => {
     try {
-        // FIXED BUG #2: Added 'isAdminTab' to the incoming body parameters object
+        
         const { email, password, isAdminTab } = req.body;
 
         if (!email || !password) {
             return res.status(400).json({ error: 'Email and password are required.' });
         }
 
-        // FIXED BUG #1: Added the missing closing curly bracket (}) on the line below
+        
         if (!isValidEmail(email)) {
             return res.status(400).json({ error: 'Invalid email format.' });
         }
@@ -35,8 +35,7 @@ const login = async (req, res) => {
             return res.status(401).json({ error: 'Invalid email or password.' });
         }
 
-        // Note: Assumes your PostgreSQL schema maps admin flags via 'user.role === "ADMIN"' 
-        // or a boolean column named 'user.isAdmin'. 
+        
         if (isAdminTab && user.role !== 'ADMIN') {
             activityLogModel.create({
                 user: { id: user.id, email: user.email },
