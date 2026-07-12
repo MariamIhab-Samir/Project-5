@@ -1,11 +1,67 @@
-import React from 'react';
+import React, {useState} from 'react';
+import {useNavigate} from 'react-router-dom';
+import BottomNavbar from '../components/bottomNavbar';
+import SearchBar from '../components/searchBar';
+import FilterBar from '../components/filterBar';
+import PaginationControls from '../components/pagination';
 
-export default function Cart({cartItems, onUpdateQuantity, onRemoveItem, onCheckout}){
-    const totalCost = cartItems.reduce((sum, item)=> sum+(item.price * item.quantity), 0);
+export default function Cart({}){
+    const navigate=useNavigate();
+    const [cartItems, setCartItems]= useState(()=>{
+        const savedCart = localStorage.getItem('user_cart');
+        return savedCart ? JSON.parse(savedCart) : [];
+    });
 
+    const totalCost = cartItems.reduce((sum, item)=> sum+(item.price * item.quantity || 1), 0);
+
+    const handleUpdateQuantity = (itemId, newQuantity) =>{
+        if(newQuantity<1) return;
+        const updatedCart = cartItems.map(item=>
+            item.id === itemId? {...item, quantity: newQuantity}: item
+        );
+        setCartItems(updatedCart);
+        localStorage.setItem('user_cart', JSON.stringify(updatedCart));
+    };
+
+    const handleRemoveItem = (itemId) => {
+        const updatedCart = cartItems.filter(item=> item.id !== itemId);
+        setCartItems(updatedCart);
+        localStorage.setItem('user_cart', JSON.stringify(updatedCart));
+    };
+
+    const handleCheckout=()=>{
+        if(cartItems.length===0) return;
+
+        const rawHistory=localStorage.getItem('order_history');
+        const existingHistory=rawHistory?JSON.parse(rawHistory): [];
+
+        const totalItemsCount = cartItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
+        const newOrder ={
+            orderHash:`ORD-${Date.now().toString().slice(-6)}`,
+            orderId: `ORD-${Date.now()}`,
+            timestamp: new Date().toISOString(),
+            itemCount: totalItemsCount,
+            items: cartItems,
+            total: totalCost,
+            status: 'PROCESSED_SUCCESSFULLY'
+        };
+
+        const updatedHistory=[newOrder, ...existingHistory];
+
+        localStorage.setItem('order_history', JSON.stringify([...existingHistory, newOrder]));
+        localStorage.removeItem('user_cart');
+        setCartItems([]);
+
+        navigate('/orderHistory')
+    }
     return(
         <div style={cartStyles.container}>
             <h2 style={cartStyles.title}>🛒 Active Session Cart</h2>
+            <button
+            onClick={()=> navigate('/home')}
+            style={cartStyles.continueBtn}>
+                + Add More Items
+            </button>
 
             {cartItems.length === 0 ? (
                 <p style={cartStyles.emptyMsg}>Your cart is currently empty. Allocate items from the catalog</p>
@@ -21,45 +77,45 @@ export default function Cart({cartItems, onUpdateQuantity, onRemoveItem, onCheck
                             <div style={cartStyles.controlCol}>
                                 <div style={cartStyles.qtyStepper}>
                                     <button
-                                        onClick={()=> onUpdateQuantity(item.id, item.quantity - 1)}
-                                        disabled={item.quantity<=1}
+                                        onClick={()=> handleUpdateQuantity(item.id, (item.quantity || 1) -1)}
+                                        disabled={(item.quantity || 1)<=1}
                                         style={cartStyles.qtyBtn}>
                                             -
                                     </button>
-                                    <span style={cartStyles.qtyDisplay}>{item.quantity}</span>
+                                    <span style={cartStyles.qtyDisplay}>{item.quantity || 1}</span>
                                     <button
-                                    onClick={()=> onUpdateQuantity(item.id, item.quantity + 1)}
+                                    onClick={()=> handleUpdateQuantity(item.id, (item.quantity || 1) + 1)}
                                     style={cartStyles.qtyBtn}>
                                         +
                                     </button>
-                            </div>
+                                </div>
                             <button
-                                onClick={()=> onRemoveItem(item.id)}
+                                onClick={()=> handleRemoveItem(item.id)}
                                 style={cartStyles.binBtn}
                                 title='Purge item from session'
                             >
                                 🗑️
                             </button>
+                        </div>
                     </div>
-                </div>
-            ))}
+                ))}
         </div>
 
         <div style={cartStyles.summaryPanel}>
             <div style={cartStyles.totalRow}>
                 <span>System Subtotal:</span>
-                <span style={cartStyles.totalAmount}>${totalCost}</span>
+                <span style={cartStyles.totalPrice}>${totalCost}</span>
             </div>
             <button
-                onClick={onCheckout} style={cartStyles.checkoutBtn}>
-                    Proceed to Secure Checkout
+                onClick={handleCheckout} style={cartStyles.checkoutBtn}>
+                    Confirm order and Log History
                 </button>
             </div>
         </div>
             )}
         </div>
     );
-}
+};
 
 const cartStyles ={
     container:{
@@ -123,7 +179,7 @@ const cartStyles ={
         border:'1px solid #383043'
     },
     qtyBtn:{
-        backgroundColor: '#3b0764',
+        backgroundColor: '#50048a',
         color:'#552323',
         border:'none',
         padding:'4px 10px',
@@ -168,7 +224,7 @@ const cartStyles ={
         fontSize:'16px',
         fontWeight:'bold'
     },
-    totalAmount:{
+    totalPrice:{
         color:'#49375a'
     },
     checkoutBtn:{
@@ -181,4 +237,14 @@ const cartStyles ={
         cursor:'pointer',
         transition:'all 0.2s'
     },
+    continueBtn:{
+        backgroundColor:'#25044e',
+        color:'#051a6b',
+        border:'none',
+        padding:'12px 24px',
+        borderRadius:'4px',
+        fontWeight:'bold',
+        cursor:'pointer',
+        transition:'all 0.2s'
+    }
 };

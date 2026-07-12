@@ -30,6 +30,7 @@ price Float
 discount Int @default(0)
 stock Int
 category String @default("General")
+image String?
 orderTimes OrderItem[]
 }
 model Order {

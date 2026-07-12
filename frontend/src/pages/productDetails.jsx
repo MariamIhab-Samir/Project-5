@@ -1,4 +1,8 @@
 import React, {useState, useEffect} from 'react';
+import BottomNavbar from '../components/bottomNavbar';
+import SearchBar from '../components/searchBar';
+import FilterBar from '../components/filterBar';
+import PaginationControls from '../components/pagination';
 
 export default function ProductDetails({product, onBack, onAddToCart}){
     if(!product) return <div style={detailsStyles.errorText}>Error: Selected product node is empty.</div>;
@@ -23,8 +27,8 @@ export default function ProductDetails({product, onBack, onAddToCart}){
                     <div style={detailsStyles.mainImageWrapper}>
                         <img
                         src={activeImageSrc}
-                        alt={`${product.name} active look`}></img>
-                        style={detailsStyles.mainDisplayImg}
+                        alt={`${product.name} active look`}
+                        style={detailsStyles.mainDisplayImg}></img>
                     </div>
                     {hasColors && (
                         <div style={detailsStyles.thumbnailRow}>
@@ -51,7 +55,7 @@ export default function ProductDetails({product, onBack, onAddToCart}){
 
                     {hasColors && (
                         <div style={detailsStyles.colorPickerSection}>
-                            <span style={detailedStyles.pickerLabel}>
+                            <span style={detailsStyles.pickerLabel}>
                                 Active Finish: <strong style={{color: '#493030'}}>{selectedColor?.name}</strong>
                             </span>
                             <div style={detailsStyles.colorButtonCluster}>

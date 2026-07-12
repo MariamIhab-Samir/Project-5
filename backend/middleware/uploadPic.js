@@ -5,7 +5,7 @@ const storage=multer.diskStorage({
         cb(null, 'uploads/products/');
     },
     filename:(req,file,cb)=>{
-        const uniqueSuffix=Date.now()+'-'+Math.round(Math.random*1E9);
+        const uniqueSuffix=Date.now()+'-'+Math.round(Math.random()*1E9);
         cb(null, `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`)
     }
 });
@@ -18,7 +18,7 @@ const fileFilter=(req,file,cb)=>{
     if (extname && mimetype){
         return cb(null, true);
     }
-    cb(newError('Invalid file type. Only JPEG, JPG, PNG and WEBP formats are allowed.'));
+    cb(new Error('Invalid file type. Only JPEG, JPG, PNG and WEBP formats are allowed.'));
 };
 
 const upload = multer({
@@ -27,26 +27,6 @@ const upload = multer({
     fileFilter: fileFilter
 });
 
-const handleCreateProduct = async (req, res)=>{
-    try{
-        if(!req.file){
-            return res.status(400).json({error:'Product image is required.'});
-        }
-
-        const {name, price, description}=req.body;
-        const imagePath=req.file.path;
-
-        return res.status(201).json({
-            success: true,
-            message: 'Product uploaded successfully',
-            imagePath
-        });
-    } catch (error){
-        return res.status(500).json({error:'Internal server product register error.'})
-    }
-}
-
 module.exports={
-    upload, 
-    handleCreateProduct
+    upload
 };

@@ -1,6 +1,9 @@
 import React from 'react';
+import {useLocation} from 'react-router-dom';
 
-export default function ProductCard({ product, onAddToCart, onViewReviews}) {
+export default function ProductCard({ product, onAddToCart, onEditProduct, onDeleteProduct, onViewReviews}) {
+        const location = useLocation();
+        const isAdmin = location.pathname === '/adminTab' || localStorage.getItem('role') === 'ADMIN';
 
         const renderStars = (rating= 0) => {
         const stars = [];
@@ -17,6 +20,27 @@ export default function ProductCard({ product, onAddToCart, onViewReviews}) {
 
     return(
         <div style={cardStyles.card}>
+            {isAdmin && (
+                <div style={cardStyles.adminToolbar}>
+                    <button style={cardStyles.editBtn}
+                    onClick={(e)=>{
+                        e.stopPropagation();
+                        onEditProduct(product);
+                    }}
+                    title='Edit product parameters'>
+                        ✏️
+                    </button>
+                    <button style={cardStyles.deleteBtn}
+                    onClick={(e)=>{
+                        e.stopPropagation();
+                        onDeleteProduct(product.id);
+                    }}
+                    title='Remove product entry from catalog'
+                    >
+                        ❌
+                    </button>
+                </div>
+            )}
 
             <div style={cardStyles.imagePlaceholder}>
                 {product.image ? (
@@ -68,6 +92,7 @@ export default function ProductCard({ product, onAddToCart, onViewReviews}) {
 
 const cardStyles = {
     card:{
+        position: 'relative',
         backgroundColor: '#1e1b4b',
         border:'1px solid #4c1d95',
         overflow: 'hidden',
@@ -75,6 +100,32 @@ const cardStyles = {
         flexDirection: 'column',
         justifyContent: 'space-between',
         transition: 'transform 0.2s'
+    },
+    adminToolbar:{
+        position:'absolute',
+        top:'8px',
+        left:'8px',
+        display:'flex',
+        gap:'6px',
+        zIndex: 10
+    },
+    editBtn:{
+        backgroundColor: '#7e6d42',
+        border:'none',
+        borderRadius:'4px',
+        cursor:'pointer',
+        padding:'6px 8px',
+        fontSize:'12px',
+        boxShadow:'0 2px 4px rgba(0, 0, 0, 0.3)'
+    },
+    deleteBtn:{
+        backgroundColor: '#6d2a2a',
+        border:'none',
+        borderRadius:'4px',
+        cursor:'pointer',
+        padding:'6px 8px',
+        fontSize:'12px',
+        boxShadow:'0 2px 4px rgba(0, 0, 0, 0.3)'
     },
     imagePlaceholder:{
         height: '180px',

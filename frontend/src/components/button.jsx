@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function Button({type= 'button', onClick, text, style}) {
     return(
-        <button type={type} onClick={onClick} style={localStyle.authBtn}>
+        <button type={type} onClick={onClick} style={style=style || localStyle.authBtn}>
             {text}
         </button>
     )

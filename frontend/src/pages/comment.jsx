@@ -1,4 +1,8 @@
 import React, {useState} from 'react';
+import BottomNavbar from '../components/bottomNavbar';
+import SearchBar from '../components/searchBar';
+import FilterBar from '../components/filterBar';
+import PaginationControls from '../components/pagination';
 
 export default function ProductComments({productId, productName, onBack}){
     const [comments, setComments] = useState([

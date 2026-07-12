@@ -12,13 +12,14 @@ import ProductDetails from './pages/productDetails';
 export default function App(){
     return(
         <Router>
-            <div style={globalResetStyle}>
+            <div style={globalResetStyle}> 
                 <Routes>
                     <Route path='/' element={<Navigate to='/login' replace/>}></Route>
                     <Route path='/login' element={<Login />}></Route>
                     <Route path='/signup' element={<Signup />}></Route>
                     <Route path='/home' element={<Home />}></Route>
                     <Route path='/cart' element={<Cart />}></Route>
+                    <Route path='/adminTab' element={<Home/>}></Route>
                     <Route path='/comment' element={<ProductComments />}></Route>
                     <Route path='/orderHistory' element={<OrderHistory />}></Route>
                     <Route path='/productDetails' element={<ProductDetails />}></Route>

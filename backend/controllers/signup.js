@@ -29,6 +29,7 @@ const register = async (req, res) => {
     }
 
     // 4. Gender Validation Check
+    const formattedGender= String(gender).toUpperCase();
     if (formattedGender !== 'MALE' && formattedGender !== 'FEMALE') {
       return res.status(400).json({ error: 'Gender must be specified as either Male or Female.' });
     }

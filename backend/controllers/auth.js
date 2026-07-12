@@ -20,9 +20,19 @@ const adminAddProduct = async (req, res) => {
     if (!name || price === undefined || stock === undefined) {
       return res.status(400).json({ error: 'Missing required parameters: name, price, and stock.' });
     }
+    if(!req.file){
+      return res.statu(400).json({error: 'Product image is required.'})
+    }
 
     const newProduct = await prisma.product.create({
-      data: { name, description, price: parseFloat(price), stock: parseInt(stock, 10) }
+      data: { name,
+        description: description || null, 
+        price: parseFloat(price), 
+        stock: parseInt(stock, 10),
+        category: category || undefined,
+        discount: discount !== undefined ? parseInt(discount, 10): undefined,
+        image: req.file.path
+      }
     });
 
     activityLogModel.create({
@@ -49,7 +59,7 @@ const adminEditProduct = async (req, res) => {
 
     if (!verifyAdminRole(req, res)) return;
 
-    const { name, description, price, stock } = req.body;
+    const { name, description, price, stock, category, discount } = req.body;
     if (!targetProduct) {
       return res.status(404).json({ error: 'Target product not found.' });
     }
@@ -60,7 +70,10 @@ const adminEditProduct = async (req, res) => {
         name: name || undefined,
         description: description !== undefined ? description : undefined,
         price: price !== undefined ? parseFloat(price) : undefined,
-        stock: stock !== undefined ? parseInt(stock, 10) : undefined
+        stock: stock !== undefined ? parseInt(stock, 10) : undefined,
+        category: category || undefined,
+        discount: discount !== undefined ? parseInt(discount, 10): undefined,
+        image: req.file ? req.file.path : undefined
       }
     });
 

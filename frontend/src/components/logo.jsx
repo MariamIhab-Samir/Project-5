@@ -28,9 +28,4 @@ const logoStyles={
         textDecoration:'none',
         cursor:'pointer'
     },
-    image:{
-        height:'40px',
-        width:'auto',
-        objectFit:'contain'
-    }
 }

@@ -5,9 +5,8 @@ export default function BottomNavbar () {
     const navigate=useNavigate();
     return (
         <div style={bottomNavStyle}>
-            <span style={navItemStyle} onClick={()=> navigate('http:localhost:3000/cart')}>Cart</span>
-            <span style={navItemStyle} onClick={()=> navigate('http:localhost:3000//orderHistory')}>Order History</span>
-            <span style={navItemStyle} onClick={()=> navigate('http:localhost:3000//Profile')}>Profile</span>
+            <span style={navItemStyle} onClick={()=> navigate('/cart')}>Cart</span>
+            <span style={navItemStyle} onClick={()=> navigate('/orderHistory')}>Order History</span>
         </div>
     )
 }

@@ -6,7 +6,6 @@ const router = express.Router();
 const {verifyToken, isAdmin} = require('../middleware/verifyToken'); // Your JWT validation engine
 
 const {upload}=require('../middleware/uploadPic');
-const {handleCreateProduct}=require('../middleware/uploadPic');
 const { register } = require('../controllers/signup');
 const { login } = require('../controllers/login');
 const { adminAddProduct, adminEditProduct, adminDeleteProduct } = require('../controllers/auth');
@@ -20,6 +19,7 @@ const { getProducts } = require('../controllers/getProducts');
 // ==========================================
 router.post('/signup', register);
 router.post('/login', login);
+router.post('/admin/login', login);
 
 router.get('/products', getProducts);
 router.get('/products', async(req,res)=>{
@@ -56,9 +56,8 @@ router.get('/orders/receipt/:id', verifyToken, getOrderById);
 // 4. ADMINISTRATIVE CONTROL PATHS
 // ==========================================
 // Inventory Management: Guarded inside by verifyAdminRole validation calls
-router.post('/admin/products', verifyToken, isAdmin, adminAddProduct);
-router.put('/admin/products/:id', verifyToken, isAdmin, adminEditProduct);
+router.post('/admin/products', verifyToken, isAdmin, upload.single('productImage'), adminAddProduct);
+router.put('/admin/products/:id', verifyToken, isAdmin, upload.single('productImage'), adminEditProduct);
 router.delete('/admin/products/:id', verifyToken, isAdmin, adminDeleteProduct)
-router.post('/uploadPic', isAdmin, upload.single('productImage'), handleCreateProduct);
 
 module.exports = router;

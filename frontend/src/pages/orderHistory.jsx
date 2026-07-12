@@ -1,35 +1,42 @@
 import React from 'react';
 
-export default function OrderHistory({orders}){
-    return(
-        <div style={historyStyles.container}>
-            <h2 style={historyStyles.title}>Historical Transaction Logs</h2>
-            {orders.length === 0 ?(
-                <p style={historyStyles.emptyMsg}>
-                    No past transactions recorded in this system node profile.
-                </p>
-            ):(
+export default function OrderHistory({orders: dynamicOrders}){
+    const orders = dynamicOrders || (() => {
+        const localData= localStorage.getItem('order_history');
+        return localData ? JSON.parse(localData) : [];
+    })();
+
+    if(orders.length ===0){
+        return(
+            <div style={historyStyles.container}>
+                <h2 style={historyStyles.title}>Historical Transaction Logs</h2>
+                    <p style={historyStyles.emptyMsg}>
+                        No past transactions recorded in this system node profile.
+                    </p>
+                </div>
+            );
+        }
+            return(
+                <div style={historyStyles.container}>
+                <h2 style={historyStyles.title}>Historical Transaction Logs</h2>
                 <div style={historyStyles.tableWrapper}>
                     <div style={historyStyles.tableHeader}>
-                        <div style={{flex:2}}>Order Hash String Id</div>
-                        <div style={{flex:1.5}}>Timestamp</div>
-                        <div style={{flex:1}}>Metrics</div>
-                        <div style={{flex:1}}>Total Value</div>
-                        <div style={{flex:1, textAlign:'right'}}>Status</div>
+                        <div style={historyStyles.hashCol}>Order Hash String Id</div>
+                        <div style={historyStyles.dateCol}>Timestamp</div>
+                        <div style={historyStyles.priceCol}>Total Value</div>
+                        <div style={historyStyles.statusCol}>Status</div>
                     </div>
                     {orders.map((order)=>(
+                        <div key={order.id || order.orderId || order.timestamp} style={historyStyles.orderCard}>
                         <div key={order.id} style={historyStyles.tableRow}>
                             <div style={historyStyles.hashCol}>
                                 #{order.orderHash}
                             </div>
-                            <div style={historyStyles.dateCol}>
-                                {order.date}
+                            <div style={historyStyles.timestampCol}>
+                                {order.timestamp}
                             </div>
                             <div style={historyStyles.priceCol}>
-                                {order.itemCount}items
-                            </div>
-                            <div style={historyStyles.statusCol}>
-                                ${order.totalAmount}
+                                ${order.total}
                             </div>
                             <div style={historyStyles.statusCol}>
                                 <span style={{
@@ -41,16 +48,31 @@ export default function OrderHistory({orders}){
                                 </span>
                             </div>
                         </div>
-                    ))}
-                </div>
-            )}
+
+                        {order.items && order.items.length > 0 && (
+                            <div style={historyStyles.itemsBreakdown}>
+                                <div style={historyStyles.breakdownTitle}> Item Manifesto Breakdown:</div>
+                                {order.items.map((item,idx) =>(
+                                    <div key={item.id || idx} style={historyStyles.itemDetailLine}>
+                                        <span style={historyStyles.detailName}> 🟢 {item.name}</span>
+                                        <span style={historyStyles.detailQtyPrice}>
+                                            {item.quantity || 1} x ${item.price}
+                                            <span style={{color: '#64748b'}}>(${(item.quantity||1)*item.price})</span>
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                ))}
         </div>
+    </div>
     )
 };
 
 const historyStyles={
     container: {
-        backgroundColor: '#090514',
+        backgroundColor: '#493852',
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column'
@@ -77,17 +99,21 @@ const historyStyles={
     tableHeader:{
         overflow:'hidden',
         fontSize: '14px',
-        padding: '2px 6px',
+        padding: '14px 16px',
         borderRadius: '4px',
-        backgroundColor: '#312e81',
+        backgroundColor: '#0d8765',
         color: '#4a6077',
         display: 'flex',
         alignItems: 'center',
-        flexDirection:'column'
+        justifyContent: 'space-between'
+    },
+    orderCard:{
+        borderBottom: '1px solid #383766',
+        backgroundColor: '#1e1b4b'
     },
     tableRow:{
-        backgroundColor: '#1e1b4b',
-        borderBottom:'1px solid #4c1d95',
+        backgroundColor: '#2c146e',
+        borderBottom:'1px solid #7f7490',
         alignItems: 'center',
         display: 'flex',
         padding: '14px 16px',
@@ -97,23 +123,17 @@ const historyStyles={
     hashCol:{
         flex:2,
         fontFamily:'monospace',
-        color:'#2f2736',
+        color:'#5a1a93',
         fontsize:'13px'
     },
-    dateCol:{
-        flex:1.5,
+    timestampCol:{
+        flex:2,
         fontFamily:'monospace',
         color:'#23083b',
         fontsize:'13px'
     },
-    metricCol:{
-        flex:1,
-        fontFamily:'monospace',
-        color:'#4f2971',
-        fontsize:'13px'
-    },
     priceCol:{
-        flex:1,
+        flex:1.5,
         fontFamily:'monospace',
         color:'#5c466f',
         fontsize:'13px'
@@ -128,5 +148,34 @@ const historyStyles={
         fontSize:'11px',
         fontWeight:'bold',
         display:'inline-block'
+    },
+    itemsBreakdown:{
+        fontSize: '14px',
+        padding: '2px 6px',
+        borderTop: '4px',
+        backgroundColor: '#0d8765',
+        display: 'flex',
+        justifyContent: 'space-between',
+        gap:'6px',
+        flexDirection: 'column'
+    },
+    breakdownTitle:{
+        fontSize:'12px',
+        color:'#2259a7',
+        fontWeight:'bold',
+        marginBottom:'4px'
+    },
+    itemDetailLine:{
+        display:'flex',
+        justifyContent:'space-between',
+        fontSize:'13px',
+        padding:'2px 0'
+    },
+    detailName:{
+        color:'#e2e8f0'
+    },
+    detailQtyPrice:{
+        color:'#94a3b8',
+        fontFamily:'monospace'
     }
 }

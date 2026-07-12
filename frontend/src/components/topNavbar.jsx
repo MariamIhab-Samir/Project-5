@@ -1,7 +1,7 @@
 import React from 'react';
 
 export default function TopNavbar({onNavigate, onSearch, onFilter}) {
-    const categories = ['All', 'iPhones', 'Samsung', 'Laptops'];
+    const categories = ['All', 'Iphones', 'Samsung', 'Laptops'];
 
     return (
         <nav style={styles.topNav}>
@@ -49,7 +49,6 @@ const styles ={
         borderBottom: '2px solid #4c1d95',
         position: 'sticky',
         top: 0,
-        zIndex: 100
     },
     logo: {
         fontSize: '22px',
@@ -71,5 +70,26 @@ const styles ={
         padding: '8px 14px',
         color: '#4b3939',
         cursor: 'pointer'
+    },
+    categoriesContainer:{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px',
+        justifyContent: 'flex-start',
+        padding: '10px 16px',
+        overflowX: 'auto',
+        whiteSpace: 'nowrap',
+        scrollbarWidth: 'none',
+        msOverflowStyle: 'none',
+    },
+    categoryTab:{
+        padding:'8px 16px',
+        borderRadius: '20px',
+        backgroundColor: '#2c146e',
+        color: '#386555',
+        border: '1px solid #383766',
+        fontWeight: 'bold',
+        cursor: 'pointer',
+        transition: 'all 0.15s ease'
     }
 };

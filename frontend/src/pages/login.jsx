@@ -1,9 +1,11 @@
 import React, {useState} from 'react';
-
+import{useNavigate} from 'react-router-dom';
 import Button from '../components/button'
 import Alert from '../components/alert';
 
 export default function login(){
+    const navigate = useNavigate();
+    const [activeTab, setActiveTab] = useState('user');
     const [formData, setFormData] = useState({
         email: '',
         password: ''
@@ -35,33 +37,51 @@ export default function login(){
 
         setLoading(true);
         try{
-            const response = await fetch('http://localhost:5000/api/login', {
+            const endpoint = activeTab === 'admin'
+            ? 'http://localhost:5000/api/admin/login'
+            : 'http://localhost:5000/api/login'
+
+            const response = await fetch(endpoint, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({email, password})
+                body: JSON.stringify({email, password, isAdminTab: activeTab === 'admin'})
             });
 
+            let data = {};
+            const rawText = await response.text();
+            try{
+                data= rawText ? JSON.parse(rawText): {};
+            }catch(parseErr){
+                throw new Error('Server returned an invalid response')
+            }
             if(!response.ok){
-                const errorText=await response.text();
                 throw new Error('Authentication failed. Invalid credentials');
             }
-            const text = await response.text();
-            const data = text? JSON.parse(text):{};
+            
+            if(data.token && data.user){
+                localStorage.setItem('token', data.token);
 
-            localStorage.setItem('token', data.token);
+                localStorage.setItem('role', data.user.role);
 
-            setSuccess('Authentication successful! Redirecting to home page');
+                setSuccess('Authentication successful! Redirecting to home page');
 
-            setTimeout(()=> {
-                window.location.href = 'http://localhost:3000/home';
+                setTimeout(()=> {
+                if (localStorage.getItem('role')==='ADMIN'){
+                    navigate('/adminTab')
+                } else{
+                    navigate('/home')
+                }
             }, 1500);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
+        } else{
+            throw new Error('Invalid response format from server');
         }
+    }catch (err) {
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
     };
 
     return(
@@ -69,6 +89,22 @@ export default function login(){
             <div style={styles.card}>
                 <h2 style={styles.title}>Account Login</h2>
 
+                <div style={styles.tabsContainer}>
+                    <button
+                    type='button'
+                    onClick={()=> setActiveTab('user')}
+                    style={activeTab === 'user'? styles.tabActive: styles.tabInactive}
+                    >
+                        User Login
+                    </button>
+                    <button
+                    type='button'
+                    onClick={()=> setActiveTab('admin')}
+                    style={activeTab === 'admin'? styles.tabActive: styles.tabInactive}
+                    >
+                        Admin Login
+                    </button>
+                </div>
                 {error && <Alert type='error' message={error}></Alert>}
                 {success && <Alert type='success' message={success}></Alert>}
 
@@ -130,6 +166,35 @@ const styles = {
         margin: '0 0 24px 0',
         textAlign: 'center',
         fontweight: '600px'
+    },
+    tabsContainer:{
+        display: 'flex',
+        width: '100%',
+        backgroundColor:'#3b2554',
+        borderRadius:'6px',
+        padding:'4px',
+        marginBottm: '24px'
+    },
+    tabActive:{
+        flex:1,
+        padding:'10px',
+        backgroundColor:'#7c3aed',
+        color:'#653e3e',
+        border: 'none',
+        borderRadius: '4px',
+        fontWeight: 'bold',
+        cursor:'pointer',
+        transition:'all 0.2s ease'
+    },
+    tabInactive:{
+        flex: 1,
+        padding: '10px',
+        backgroundColor: 'transparent',
+        color: '#a78bfa',
+        border: 'none',
+        borderRadius: '4px',
+        cursor: 'pointer',
+        transition:'all 0.2 ease'
     },
     form:{
         display: 'flex',
